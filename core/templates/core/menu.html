@@ -1,0 +1,49 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Menu | Mr Six Restaurant{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-6 mb-16 text-center">
+    <h1 class="text-4xl md:text-5xl font-serif text-brand-dark mb-4">Our Menu</h1>
+    <div class="w-16 h-1 bg-brand-accent mx-auto mb-6"></div>
+    <p class="text-gray-500 font-light max-w-2xl mx-auto">Discover our carefully curated selection of dishes, prepared with the finest ingredients and utmost passion.</p>
+</div>
+
+{% if categories %}
+    <div class="max-w-5xl mx-auto px-6">
+        {% for category in categories %}
+        <div class="mb-20">
+            <h2 class="text-3xl font-serif text-brand-dark mb-10 text-center uppercase tracking-widest border-b border-gray-200 pb-4">
+                {{ category.name }}
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-12">
+                {% for item in category.items.all %}
+                <div class="flex flex-col group py-1">
+                    <div class="flex justify-between items-baseline mb-2 border-b border-dotted border-gray-300 pb-1">
+                        <h3 class="text-xl font-serif text-brand-dark group-hover:text-brand-accent transition-colors">{{ item.name }}</h3>
+                        <span class="font-bold whitespace-nowrap text-brand-accent ml-4">{{ item.price|floatformat:0 }} FCFA</span>
+                    </div>
+                    
+                    <p class="text-gray-500 text-sm font-light italic leading-relaxed">{{ item.description }}</p>
+                    
+                    {% if not item.is_available %}
+                    <span class="text-xs text-red-500 uppercase tracking-widest mt-2 font-bold">Currently Unavailable</span>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="col-span-full py-8 text-center text-gray-400 italic font-serif border border-dashed border-gray-200">
+                    Menu items are being refined...
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="max-w-4xl mx-auto p-12 mb-20 border border-gray-200 text-center text-gray-500 font-serif italic">
+        We are preparing our seasonal menu...
+    </div>
+{% endif %}
+{% endblock %}

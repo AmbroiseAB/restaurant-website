@@ -1,0 +1,85 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Dashboard | Mr Six{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 mb-16 mt-10">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+        <h1 class="text-4xl font-serif text-brand-dark">Admin Dashboard</h1>
+        <div class="flex flex-wrap gap-4">
+            <a href="/admin/core/menuitem/" class="px-6 py-2 border border-brand-dark text-brand-dark text-sm tracking-wider font-bold uppercase hover:bg-brand-dark hover:text-white transition-colors">Manage Menu</a>
+            <a href="/admin/core/workspace/" class="px-6 py-2 border border-brand-dark text-brand-dark text-sm tracking-wider font-bold uppercase hover:bg-brand-dark hover:text-white transition-colors">Manage Spaces</a>
+        </div>
+    </div>
+    
+    <!-- Stats Row -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <div class="bg-white p-8 border border-gray-200 shadow-sm text-center">
+            <p class="text-gray-500 uppercase tracking-widest text-sm font-bold mb-2">Total Bookings</p>
+            <p class="text-5xl font-serif text-brand-dark">{{ total_bookings }}</p>
+        </div>
+        <div class="bg-white p-8 border border-gray-200 shadow-sm text-center">
+            <p class="text-gray-500 uppercase tracking-widest text-sm font-bold mb-2">Pending Requests</p>
+            <p class="text-5xl font-serif text-brand-accent">{{ pending_bookings }}</p>
+        </div>
+        <div class="bg-white p-8 border border-gray-200 shadow-sm text-center">
+            <p class="text-gray-500 uppercase tracking-widest text-sm font-bold mb-2">Events Today</p>
+            <p class="text-5xl font-serif text-brand-dark">{{ today_bookings }}</p>
+        </div>
+    </div>
+    
+    <h2 class="text-3xl font-serif text-brand-dark mb-6">Recent Booking Requests</h2>
+    <div class="bg-white border border-gray-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[800px]">
+            <thead>
+                <tr class="bg-brand-dark text-white uppercase tracking-wider text-xs border-b border-gray-200">
+                    <th class="p-4 font-bold">Customer</th>
+                    <th class="p-4 font-bold">Space</th>
+                    <th class="p-4 font-bold">Date</th>
+                    <th class="p-4 font-bold">Guests</th>
+                    <th class="p-4 font-bold">Status</th>
+                    <th class="p-4 font-bold">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in recent_bookings %}
+                <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                    <td class="p-4">
+                        <p class="font-bold text-gray-800 text-sm">{{ b.name }}</p>
+                        <p class="text-xs text-brand-accent">{{ b.email }} <br> {{ b.phone }}</p>
+                    </td>
+                    <td class="p-4 text-gray-700 text-sm font-bold">{{ b.workspace.name|default:"-" }}</td>
+                    <td class="p-4 text-gray-700 text-sm">{{ b.date }}</td>
+                    <td class="p-4 text-gray-700 text-sm">{{ b.guests }}</td>
+                    <td class="p-4">
+                        <span class="px-3 py-1 rounded text-xs uppercase font-bold tracking-wider 
+                            {% if b.status == 'pending' %}bg-yellow-100 text-yellow-800
+                            {% elif b.status == 'confirmed' %}bg-green-100 text-green-800
+                            {% elif b.status == 'cancelled' %}bg-red-100 text-red-800
+                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ b.status }}
+                        </span>
+                    </td>
+                    <td class="p-4">
+                        <form method="post" action="{% url 'core:dashboard' %}" class="flex space-x-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="booking_id" value="{{ b.id }}">
+                            <select name="status" class="border border-gray-300 text-xs p-2 focus:outline-none focus:border-brand-accent bg-transparent">
+                                <option value="pending" {% if b.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="confirmed" {% if b.status == 'confirmed' %}selected{% endif %}>Confirm</option>
+                                <option value="completed" {% if b.status == 'completed' %}selected{% endif %}>Complete</option>
+                                <option value="cancelled" {% if b.status == 'cancelled' %}selected{% endif %}>Cancel</option>
+                            </select>
+                            <button type="submit" class="bg-brand-dark text-white px-3 py-1 text-xs hover:bg-brand-accent transition-colors font-bold uppercase tracking-wider">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="p-8 text-center text-gray-500 italic font-serif">No recent bookings found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
