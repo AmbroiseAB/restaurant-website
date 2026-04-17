@@ -15,6 +15,7 @@ class MenuItemAdmin(admin.ModelAdmin):
 class WorkspaceAdmin(admin.ModelAdmin):
     list_display = ['name', 'price_per_hour']
     search_fields = ['name']
+    ordering = ['name']
 
 @admin.register(ContactMessage)
 class ContactMessageAdmin(admin.ModelAdmin):
@@ -27,3 +28,5 @@ class BookingAdmin(admin.ModelAdmin):
     list_display = ['name', 'workspace', 'date', 'status', 'created_at']
     list_filter = ['status', 'workspace', 'date']
     search_fields = ['name', 'email', 'phone']
+    date_hierarchy = 'date'
+    ordering = ['-created_at']
