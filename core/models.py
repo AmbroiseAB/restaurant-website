@@ -1,4 +1,7 @@
 from django.db import models
+from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 class Category(models.Model):
     name = models.CharField(max_length=100)
@@ -53,9 +56,20 @@ class Booking(models.Model):
     phone = models.CharField(max_length=20, blank=True)
     workspace = models.ForeignKey(Workspace, on_delete=models.SET_NULL, null=True, related_name='bookings')
     date = models.DateField()
-    guests = models.IntegerField()
+    guests = models.IntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(20)],
+        help_text="Between 1 and 20 guests"
+    )
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def clean(self):
+        if self.date and self.date < timezone.now().date():
+            raise ValidationError("Booking date cannot be in the past.")
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"Booking: {self.name} - {self.workspace} on {self.date}"
