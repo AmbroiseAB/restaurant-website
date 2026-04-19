@@ -73,7 +73,8 @@ def dashboard(request):
     pending_bookings = Booking.objects.filter(status='pending').count()
     today_bookings = Booking.objects.filter(date=today).count()
     
-    recent_bookings = Booking.objects.order_by('-created_at')[:20]
+    # Fetch recent bookings with select_related to optimize workspace lookup
+    recent_bookings = Booking.objects.select_related('workspace').order_by('-created_at')[:20]
     
     return render(request, 'core/dashboard.html', {
         'total_bookings': total_bookings,
